@@ -207,9 +207,9 @@ namespace CheckersNEA
                 // If there are taking moves available, the player must take one of them.
                 foreach (TakingSqaureHolder holder in totalTakingMovesList)
                 {
-                    if (holder.getTakingSquares().Contains(targetSquare))
+                    if (holder.targetSquare == SelectedSquare && holder.getTakingSquares().Contains(targetSquare))
                     {
-                        return true;
+                        return true; // The target square is a valid taking move.
                     }
                 }
                 return false; // The target square is not a valid taking move.

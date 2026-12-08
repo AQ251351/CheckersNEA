@@ -166,7 +166,7 @@ namespace CheckersNEA
                         {
                             TakingSqaureHolder newHolder = new TakingSqaureHolder(s);
                             newHolder.AddTakingSquares(TakingMoves);
-                            TotalTakingMovesList.AddRange(newHolder);
+                            TotalTakingMovesList.Add(newHolder);
                         }
                     }
                         
