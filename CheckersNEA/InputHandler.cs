@@ -232,31 +232,49 @@ namespace CheckersNEA
                 {
                     BoardContainer.Board[newSquare.row, newSquare.column].Man.IsKing = true;
                 }
-
-                // If the move was a taking move, we need to remove the taken piece from the board.
-                if (totalTakingMovesList != null && totalTakingMovesList.Count > 0)
-                {
-                    removePiecesFromBoard(newSquare, totalTakingMovesList);
-                   
-                }
-
-                // Now move piece from the old square.
-                SquareSelected.Man = null;
-                
-                // Finally, we want to change the colour of the previous square back to black if it was yellow
+                //  We want to change the colour of the previous square back to black if it was yellow
                 if (SquareSelected.ColourOfSquare == SquareColour.Yellow)
                 {
                     SquareSelected.ColourOfSquare = SquareColour.Black;
                 }
+                // If the move was a taking move, we need to remove the taken piece from the board.
+                if (totalTakingMovesList != null && totalTakingMovesList.Count > 0)
+                {
+                    removePiecesFromBoard(newSquare, totalTakingMovesList);
 
-                if (PlayerOneTurn)
-                {
-                    PlayerOneTurn = false;
+                    List <Square> RepeatedTakingMoves = CheckerLogicManager.Instance.CheckSelectedPieceCanTakeAPiece(BoardContainer.Board, newSquare);
+                    if ( RepeatedTakingMoves.Count > 0)
+                    {
+                        TakingSqaureHolder newHolder = new TakingSqaureHolder(newSquare);
+                        newHolder.AddTakingSquares(RepeatedTakingMoves);
+                        TotalTakingMovesList = new List<TakingSqaureHolder>();
+                        TotalTakingMovesList.Add(newHolder);
+                        foreach (TakingSqaureHolder holder in TotalTakingMovesList)
+                        {
+                            // use a lambda expression to set the colour of all the squares in the list to green
+                            holder.getTakingSquares().ForEach(s => s.ColourOfSquare = SquareColour.Green);
+                        }
+                        
+                    }
+
                 }
-                else
+
+                // Now move piece from the old square
+                SquareSelected.Man = null;
+                
+                
+                if (TotalTakingMovesList == null || TotalTakingMovesList.Count == 0)
                 {
-                    PlayerOneTurn = true;
+                    if (PlayerOneTurn)
+                    {
+                        PlayerOneTurn = false;
+                    }
+                    else
+                    {
+                        PlayerOneTurn = true;
+                    }
                 }
+                
                 //allows a new square to be selected after the piece has been moved.
                 SquareSelected = null;
             }

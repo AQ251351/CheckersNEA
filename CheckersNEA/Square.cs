@@ -15,8 +15,8 @@
         }
         public SquareColour ColourOfSquare { set; get; }
         // each square will hold its own x and y postiton within the array. Square position will never change in the board, so we can make these properties read-only.
-        public int column { get; set; }
-        public int row { get; set; }
+        public int column { get;  }
+        public int row { get; }
         public Piece Man { get; set; }
 
         /************************************************************
@@ -24,7 +24,7 @@
          * 
          * This constructor initializes the square with its colour.
          * The Man piece is set to null, indicating that there is no piece on the square initially.
-         * The colour is set where true indicates a dark square and false indicates a light square.
+         * Colour of the square is set to the provided colour parameter.
          ***********************************************************/
         public Square (SquareColour c, int x, int y)
         {

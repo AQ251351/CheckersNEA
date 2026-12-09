@@ -101,7 +101,7 @@ namespace CheckersNEA
          ***********************************************************/
         private void CreateBoard()
         {
-            //Sets up the board squares to be black or white,
+            //Sets up the board squares to be black or red,
             for (int row = 0; row < BOARD_DIMENSION; row++)
             {
                 for (int column = 0; column < BOARD_DIMENSION; column++) 
