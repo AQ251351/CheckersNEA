@@ -108,8 +108,8 @@ namespace CheckersNEA
                     
                 else if (CheckerLogicManager.Instance.CheckIfMoveValid(BoardContainer.Board, SquareSelected, currentSquare, TotalTakingMovesList))
                 {
-                    PieceMove(mouse, currentSquare, TotalTakingMovesList);
-                    if (TakingMovePossible())
+                    bool additionalcaptures  = PieceMove(mouse, currentSquare, TotalTakingMovesList);
+                    if (!additionalcaptures &&TakingMovePossible())
                     {                        
                         if (TotalTakingMovesList.Count > 0)
                         {
@@ -219,9 +219,9 @@ namespace CheckersNEA
          * This method is responsible for moving a selected piece to a new square.
          * 
          ***********************************************************/
-        void PieceMove(MouseState mouse, Square newSquare, List<TakingSqaureHolder> totalTakingMovesList)
+        bool PieceMove(MouseState mouse, Square newSquare, List<TakingSqaureHolder> totalTakingMovesList)
         {
-          
+            bool captures = false;
             if (newSquare.Man == null && newSquare.ColourOfSquare != SquareColour.Red)
             {
                 //as soon as the button is pressed the piece should be moved from the old position to the new position
@@ -245,6 +245,7 @@ namespace CheckersNEA
                     List <Square> RepeatedTakingMoves = CheckerLogicManager.Instance.CheckSelectedPieceCanTakeAPiece(BoardContainer.Board, newSquare);
                     if ( RepeatedTakingMoves.Count > 0)
                     {
+                        captures = true;
                         TakingSqaureHolder newHolder = new TakingSqaureHolder(newSquare);
                         newHolder.AddTakingSquares(RepeatedTakingMoves);
                         TotalTakingMovesList = new List<TakingSqaureHolder>();
@@ -256,13 +257,16 @@ namespace CheckersNEA
                         }
                         
                     }
-
+                    else
+                    {
+                        TotalTakingMovesList = null;
+                    }
                 }
 
                 // Now move piece from the old square
                 SquareSelected.Man = null;
-                
-                
+
+
                 if (TotalTakingMovesList == null || TotalTakingMovesList.Count == 0)
                 {
                     if (PlayerOneTurn)
@@ -277,8 +281,9 @@ namespace CheckersNEA
                 
                 //allows a new square to be selected after the piece has been moved.
                 SquareSelected = null;
+                
             }
-            
+            return captures;
         }
 
         /************************************************************
