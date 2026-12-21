@@ -26,6 +26,14 @@
 /processorParam:Version=3.8.5.0
 /build:DarkPiece.png
 
+#begin DefaultFont.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Compressed
+/processorParam:Version=3.8.5.0
+/build:DefaultFont.spritefont
+
 #begin LightPiece.png
 /importer:TextureImporter
 /processor:TextureProcessor

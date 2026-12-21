@@ -5,6 +5,7 @@ using System;
 using System.ComponentModel.DataAnnotations;
 using System.Threading.Tasks;
 using static CheckersNEA.Square;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace CheckersNEA
 {
@@ -28,7 +29,12 @@ namespace CheckersNEA
         private Texture2D _lightPiece;
         private Texture2D _darkPiece;
         private Texture2D _highlightSquare;
-       
+
+        // Variables for Player Setup Screen
+        private Texture2D _pixel;
+        private SpriteFont _font;
+        private PlayerSetupScreen _setupScreen;
+
 
 
 
@@ -71,9 +77,19 @@ namespace CheckersNEA
         {
             _spriteBatch = new SpriteBatch(GraphicsDevice);
 
-            // TODO: use this.Content to load your game content here
+            // use this.Content to load your game content here
             _texture = new Texture2D(GraphicsDevice,1,1);
             _texture.SetData(new[] { Color.White });
+
+            // First we capture players info. 
+            // Create a 1x1 white texture for drawing rectangles
+            _pixel = new Texture2D(GraphicsDevice, 1, 1);
+            _pixel.SetData(new[] { Color.White });
+
+            // Make sure you have a SpriteFont added to your Content.mgcb
+            _font = Content.Load<SpriteFont>("DefaultFont");
+
+            _setupScreen = new PlayerSetupScreen(Window, _pixel, _font);
 
             _lightPiece = Content.Load<Texture2D>("LightPiece");
             _darkPiece = Content.Load<Texture2D>("DarkPiece");
