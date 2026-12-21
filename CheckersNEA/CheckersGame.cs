@@ -86,7 +86,7 @@ namespace CheckersNEA
             _pixel = new Texture2D(GraphicsDevice, 1, 1);
             _pixel.SetData(new[] { Color.White });
 
-            // Make sure you have a SpriteFont added to your Content.mgcb
+            // DefontFont is in the Content.mgcb
             _font = Content.Load<SpriteFont>("DefaultFont");
 
             _setupScreen = new PlayerSetupScreen(Window, _pixel, _font);
@@ -110,23 +110,31 @@ namespace CheckersNEA
                 Exit();
             }
 
-            // Handle mouse input
-            MouseState mouse = Mouse.GetState();
-
-            Rectangle windowBounds = new Rectangle(0, 0 ,480, GraphicsDevice.Viewport.Height);
-            if(windowBounds.Contains (mouse.X, mouse.Y))
+            // If the setup screen is not complete, update it. Otherwise, handle game input which is the main game logic.
+            if (!_setupScreen.IsSetupComplete)
             {
-                if (mouse.LeftButton == ButtonState.Pressed)
+                _setupScreen.Update();
+            }
+            else
+            {
+                // Main game logic goes here. Handle input and update the game state.                
+                MouseState mouse = Mouse.GetState();
+
+                Rectangle windowBounds = new Rectangle(0, 0, 480, GraphicsDevice.Viewport.Height);
+                if (windowBounds.Contains(mouse.X, mouse.Y))
                 {
-
-                    InputHandler.UserEventAction action =  handleinput.HandleMouseEvent(mouse);
-
-                    if (action == InputHandler.UserEventAction.INVALID_SELECTION)
+                    if (mouse.LeftButton == ButtonState.Pressed)
                     {
-                        // Fire and forget, or await if inside an async method
-                        Task.Run(() => ShowInvalidInputPopup("You must select a piece that can take an opponent's piece."));
-                    }
 
+                        InputHandler.UserEventAction action = handleinput.HandleMouseEvent(mouse);
+
+                        if (action == InputHandler.UserEventAction.INVALID_SELECTION)
+                        {
+                            // Fire and forget, or await if inside an async method
+                            Task.Run(() => ShowInvalidInputPopup("You must select a piece that can take an opponent's piece."));
+                        }
+
+                    }
                 }
             }
             
@@ -164,24 +172,47 @@ namespace CheckersNEA
                         
             _spriteBatch.Begin();
 
-            for (int row = 0; row < BoardContainer.BOARD_DIMENSION; row++) 
+            if (!_setupScreen.IsSetupComplete)
             {
-                for (int column = 0; column < BoardContainer.BOARD_DIMENSION; column ++)
+                _setupScreen.Draw(_spriteBatch);
+            }
+            else
+            {
+                // Main game drawing method. Draw the board and pieces here.
+                MainBoardDrawing();
+            }                      
+                
+            _spriteBatch.End();
+
+            base.Draw(gameTime);
+        }
+
+        /*******************************************************
+         * Method: MainBoardDrawing
+         * 
+         * This method is responsible for drawing the main game board and pieces.
+         * It iterates through the board squares and draws them along with any pieces present.
+         ********************************************************/
+        private void MainBoardDrawing()
+        {
+            for (int row = 0; row < BoardContainer.BOARD_DIMENSION; row++)
+            {
+                for (int column = 0; column < BoardContainer.BOARD_DIMENSION; column++)
                 {
-                    
+
                     int y = (row * BoardContainer.SQUARE_SIZE);
                     int x = (column * BoardContainer.SQUARE_SIZE);
 
                     Square square = BoardContainer.Board[row, column];
-                    
-                    if (square.ColourOfSquare == SquareColour.Black )
+
+                    if (square.ColourOfSquare == SquareColour.Black)
                     {
                         _spriteBatch.Draw(_texture, new Rectangle(x, y, BoardContainer.SQUARE_SIZE, BoardContainer.SQUARE_SIZE), Color.Black);
                     }
                     else if (square.ColourOfSquare == SquareColour.Red)
                     {
                         _spriteBatch.Draw(_texture, new Rectangle(x, y, BoardContainer.SQUARE_SIZE, BoardContainer.SQUARE_SIZE), Color.Red);
-                        
+
                     }
                     else if (square.ColourOfSquare == SquareColour.Yellow)
                     {
@@ -192,12 +223,12 @@ namespace CheckersNEA
                         _spriteBatch.Draw(_texture, new Rectangle(x, y, BoardContainer.SQUARE_SIZE, BoardContainer.SQUARE_SIZE), Color.Green);
                     }
                     // if there is a piece in the square 
-                    if (square.Man != null )
-                    {              
+                    if (square.Man != null)
+                    {
                         // not dark piece means its white
                         if (!square.Man.IsDarkPiece)
                         {
-                            Rectangle destination = new Rectangle(x,y,BoardContainer.SQUARE_SIZE,BoardContainer.SQUARE_SIZE);
+                            Rectangle destination = new Rectangle(x, y, BoardContainer.SQUARE_SIZE, BoardContainer.SQUARE_SIZE);
 
                             _spriteBatch.Draw(_lightPiece, destination, Color.White);
                             //_spriteBatch.Draw(_WhitePiece, new Vector2(x, y), Color.White);
@@ -209,14 +240,9 @@ namespace CheckersNEA
                             _spriteBatch.Draw(_darkPiece, destination, Color.White);
                         }
                     }
-                        
+
                 }
             }
-                
-            _spriteBatch.End();
-
-            base.Draw(gameTime);
         }
-
     }
 }
