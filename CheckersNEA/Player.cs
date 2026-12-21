@@ -30,14 +30,14 @@ namespace CheckersNEA
             return isHuman;
         }
 
-        internal void setName(string v)
+        internal void setName(string newName)
         {
-            throw new NotImplementedException();
+            this.name = newName;
         }
 
-        internal void setIsHuman(bool v)
+        internal void setIsHuman(bool newValue)
         {
-            throw new NotImplementedException();
+            this.isHuman = newValue;
         }
     }
 }

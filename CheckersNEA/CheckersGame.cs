@@ -104,11 +104,7 @@ namespace CheckersNEA
          ********************************************************/
         protected override void Update(GameTime gameTime)
         {
-            if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed ||
-                Keyboard.GetState().IsKeyDown(Keys.Escape))
-            {
-                Exit();
-            }
+         
 
             // If the setup screen is not complete, update it. Otherwise, handle game input which is the main game logic.
             if (!_setupScreen.IsSetupComplete)
@@ -117,6 +113,11 @@ namespace CheckersNEA
             }
             else
             {
+                if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed ||
+                    Keyboard.GetState().IsKeyDown(Keys.Escape))
+                {
+                   Exit();
+                }
                 // Main game logic goes here. Handle input and update the game state.                
                 MouseState mouse = Mouse.GetState();
 
