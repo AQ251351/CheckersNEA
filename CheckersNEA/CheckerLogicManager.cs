@@ -217,7 +217,20 @@ namespace CheckersNEA
 
             if (SelectedSquare.Man.IsKing)
             {
-                // Kings can move in any diagonal direction.
+                if (SelectedSquare.Man.IsDarkPiece)
+                {
+                    int NewRowNum = targetSquare.row;
+                    int SelectedRowNum = SelectedSquare.row;
+                    return ((NewRowNum - SelectedRowNum == -1 || NewRowNum - SelectedRowNum == 1) ? true : false);
+
+                }
+                else
+                {
+                    int NewRowNum = Convert.ToInt32(targetSquare.row);
+                    int SelectedRowNum = Convert.ToInt32(SelectedSquare.row);
+                    return ((SelectedRowNum - NewRowNum == -1 || SelectedRowNum - NewRowNum == 1) ? true : false);
+
+                }
             }
             else
             {

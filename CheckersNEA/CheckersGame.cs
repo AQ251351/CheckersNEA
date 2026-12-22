@@ -28,6 +28,9 @@ namespace CheckersNEA
         private Texture2D _darkSquare;
         private Texture2D _lightPiece;
         private Texture2D _darkPiece;
+        private Texture2D _lightPieceKing;
+        private Texture2D _darkPieceKing;
+
         private Texture2D _highlightSquare;
 
         // Variables for Player Setup Screen
@@ -93,6 +96,8 @@ namespace CheckersNEA
 
             _lightPiece = Content.Load<Texture2D>("LightPiece");
             _darkPiece = Content.Load<Texture2D>("DarkPiece");
+            _lightPieceKing = Content.Load<Texture2D>("LightPieceKing");
+            _darkPieceKing = Content.Load<Texture2D>("DarkPieceKing");
 
         }
 
@@ -238,16 +243,30 @@ namespace CheckersNEA
                         // not dark piece means its white
                         if (!square.Man.IsDarkPiece)
                         {
+                            
                             Rectangle destination = new Rectangle(x, y, BoardContainer.SQUARE_SIZE, BoardContainer.SQUARE_SIZE);
-
-                            _spriteBatch.Draw(_lightPiece, destination, Color.White);
-                            //_spriteBatch.Draw(_WhitePiece, new Vector2(x, y), Color.White);
+                            if (square.Man.IsKing)
+                            {
+                                _spriteBatch.Draw(_lightPieceKing, destination, Color.White);
+                            }
+                            else
+                            {
+                                _spriteBatch.Draw(_lightPiece, destination, Color.White);
+                            }
                         }
                         else
                         {
                             Rectangle destination = new Rectangle(x, y, BoardContainer.SQUARE_SIZE, BoardContainer.SQUARE_SIZE);
 
-                            _spriteBatch.Draw(_darkPiece, destination, Color.White);
+                           
+                            if (square.Man.IsKing)
+                            {
+                                _spriteBatch.Draw(_darkPieceKing, destination, Color.White);
+                            }
+                            else
+                            {
+                                _spriteBatch.Draw(_darkPiece, destination, Color.White);
+                            }
                         }
                     }
 
