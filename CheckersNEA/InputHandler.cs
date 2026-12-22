@@ -24,7 +24,8 @@ namespace CheckersNEA
        //enum to hold possible direction values. direction will be relative to the players view not relative to checkers piece.
         
         private Square SquareSelected = null;
-        private bool PlayerOneTurn;        
+        private bool PlayerOneTurn;    
+        private Player[] Players = new Player[2]   ;
         List<TakingSqaureHolder> TotalTakingMovesList = null;
 
         public enum UserEventAction
@@ -308,7 +309,7 @@ namespace CheckersNEA
                                 BoardContainer.PlayerTwoPieces--;
                             }
                             // Remove the piece between the two squares from the board.
-                            removePiecesBetweenTheSquares(SquareSelected, newSquare);
+                            RemovePiecesBetweenTheSquares(SquareSelected, newSquare);
 
 
                             break;
@@ -319,7 +320,7 @@ namespace CheckersNEA
            
         }
 
-        private void removePiecesBetweenTheSquares(Square originalSquare, Square newSquare)
+        private void RemovePiecesBetweenTheSquares(Square originalSquare, Square newSquare)
         {
             // Calculate the row and column of the square that is between the original square and the new square.
             // Then remove the piece from that square.
@@ -328,6 +329,13 @@ namespace CheckersNEA
 
             BoardContainer.Board[rowBetween, columnBetween].Man = null;
 
+        }
+
+        public void StorePlayersDetails(Player player1, Player player2)
+        {
+            // Store the player details in the Players array for later use.
+            Players[0] = player1;
+            Players[1] = player2;
         }
     }
 }

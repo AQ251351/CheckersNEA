@@ -7,6 +7,10 @@ using System.Threading.Tasks;
 
 namespace CheckersNEA
 {
+    /**
+     * Player class represents a player in the game of checkers.
+     * It contains the player's name and whether they are human or AI.
+     */
     public class Player
     {
         public static readonly int MAX_NAME_LENGTH = 16;

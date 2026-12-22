@@ -3,11 +3,16 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 
-
-    public class PlayerSetupScreen
+namespace CheckersNEA
+{
+    /**
+     * PlayerSetupScreen class handles the UI for setting up players before the game starts.
+     * It allows users to input player names and select whether each player is human or AI.
+     */
+    internal class PlayerSetupScreen
     {
-        public Player Player1 = new Player("Player 1", false);
-        public Player Player2 = new Player("Player 2", true)    ;
+        public Player Player1 = new ("Player 1", false);
+        public Player Player2 = new ("Player 2", true);
         public bool IsSetupComplete { get; private set; } = false;
 
         private Texture2D _pixel;
@@ -15,17 +20,24 @@ using Microsoft.Xna.Framework.Input;
         private int _activeTextBox = 0; // 0 = None, 1 = Player 1, 2 = Player 2
         private MouseState _prevMouseState;
 
-        // UI Hitboxes
+        // UI Hitboxes Player 1
         private Rectangle _p1NameBox = new Rectangle(150, 100, 250, 40);
         private Rectangle _p1HumanRadio = new Rectangle(150, 160, 24, 24);
         private Rectangle _p1AIRadio = new Rectangle(280, 160, 24, 24);
 
+        // UI Hitboxes Player 2
         private Rectangle _p2NameBox = new Rectangle(150, 260, 250, 40);
         private Rectangle _p2HumanRadio = new Rectangle(150, 320, 24, 24);
         private Rectangle _p2AIRadio = new Rectangle(280, 320, 24, 24);
 
         private Rectangle _startButton = new Rectangle(150, 400, 250, 50);
 
+        /**********************************************
+         * Constructor for PlayerSetupScreen.
+         * @param window The GameWindow to subscribe to text input events.
+         * @param pixelTexture A 1x1 pixel texture used for drawing UI elements.
+         * @param font The SpriteFont used for rendering text.
+         ********************************************/
         public PlayerSetupScreen(GameWindow window, Texture2D pixelTexture, SpriteFont font)
         {
             _pixel = pixelTexture;
@@ -35,13 +47,25 @@ using Microsoft.Xna.Framework.Input;
             window.TextInput += OnTextInput;
         }
 
+        /***********************************************
+         * Handles text input events for the player name text boxes.
+         * @param sender The source of the event.
+         * @param e The TextInputEventArgs containing information about the input.
+         ***********************************************/
         private void OnTextInput(object sender, TextInputEventArgs e)
         {
-            if (_activeTextBox == 0 || IsSetupComplete) return;
+            // If no text box is active or setup is complete, ignore input and return.
+            if (_activeTextBox == 0 || IsSetupComplete)
+            {
+                return;
+            }
 
+            // determine which player is currently active based on the active text box
             Player target = _activeTextBox == 1 ? Player1 : Player2;
 
-            if (e.Key == Keys.Back && target.getName().Length > 0)
+            // if the backspace key is pressed and the name is not empty, remove the last character
+            if (e.Key == Keys.Back && 
+                target.getName().Length > 0)
             {
                 target.setName(target.getName().Substring(0, target.getName().Length - 1));
             }
@@ -55,35 +79,72 @@ using Microsoft.Xna.Framework.Input;
             }
         }
 
+        /*************************************************
+         * Updates the player setup screen, handling mouse clicks and interactions with UI elements.
+         *************************************************/
+
         public void Update()
         {
             MouseState mouse = Mouse.GetState();
-            bool clicked = mouse.LeftButton == ButtonState.Released && _prevMouseState.LeftButton == ButtonState.Pressed;
 
-            if (clicked)
+            // Detect a mouse click (left button released after being pressed)
+            bool mouseClicked = (mouse.LeftButton == ButtonState.Released && 
+                            _prevMouseState.LeftButton == ButtonState.Pressed);
+
+            if (mouseClicked)
             {
                 Point mousePos = mouse.Position;
 
-                // Check Text Boxes
-                if (_p1NameBox.Contains(mousePos)) _activeTextBox = 1;
-                else if (_p2NameBox.Contains(mousePos)) _activeTextBox = 2;
-                else _activeTextBox = 0;
+                // Check Text Boxes against mouse position to determine which box is active
+                if (_p1NameBox.Contains(mousePos))
+                {
+                    _activeTextBox = 1;
+                }
+                else if (_p2NameBox.Contains(mousePos))
+                {
+                    _activeTextBox = 2;
+                }
+                else
+                {
+                    _activeTextBox = 0;
+                }
 
                 // Check Player 1 Radio Buttons
-                if (_p1HumanRadio.Contains(mousePos)) Player1.setIsHuman(false);
-                if (_p1AIRadio.Contains(mousePos)) Player1.setIsHuman(true);
+                if (_p1HumanRadio.Contains(mousePos))
+                {
+                    Player1.setIsHuman(false);
+                }
+
+                if (_p1AIRadio.Contains(mousePos))
+                {
+                    Player1.setIsHuman(true);
+                }
 
                 // Check Player 2 Radio Buttons
-                if (_p2HumanRadio.Contains(mousePos)) Player2.setIsHuman(false);
-                if (_p2AIRadio.Contains(mousePos)) Player2.setIsHuman(true);
+                if (_p2HumanRadio.Contains(mousePos))
+                {
+                    Player2.setIsHuman(false);
+                }
+
+                if (_p2AIRadio.Contains(mousePos))
+                {
+                    Player2.setIsHuman(true);
+                }
 
                 // Check Start Button
                 if (_startButton.Contains(mousePos))
                 {
                     // Fallback names if left blank
-                    if (string.IsNullOrWhiteSpace(Player1.getName())) Player1.setName("Player 1");
-                    if (string.IsNullOrWhiteSpace(Player2.getName())) Player2.setName("Player 2");
+                    if (string.IsNullOrWhiteSpace(Player1.getName()))
+                    {
+                        Player1.setName("Player 1");
+                    }
+                    if (string.IsNullOrWhiteSpace(Player2.getName()))
+                    {
+                        Player2.setName("Player 2");
+                    }
 
+                    // Mark setup as complete, allowing the game to proceed
                     IsSetupComplete = true;
                 }
             }
@@ -91,6 +152,11 @@ using Microsoft.Xna.Framework.Input;
             _prevMouseState = mouse;
         }
 
+        /*******************************************************************
+         * Draws the player setup UI, including text boxes for names, radio buttons for player types, and the start button.
+         * @param spriteBatch The SpriteBatch used for drawing.
+         * 
+         ******************************************************************/
         public void Draw(SpriteBatch spriteBatch)
         {
             // --- PLAYER 1 UI ---
@@ -110,6 +176,13 @@ using Microsoft.Xna.Framework.Input;
             spriteBatch.DrawString(_font, "START GAME", new Vector2(_startButton.X + 65, _startButton.Y + 12), Color.White);
         }
 
+        /********************************************************
+         * Draws a text box with the specified properties.
+         * @param sb The SpriteBatch to draw with.
+         * @param rect The rectangle representing the text box's bounds.
+         * @param text The text to display inside the text box.
+         * @param isSelected Whether the text box is currently selected (active).
+         ********************************************************/
         private void DrawTextBox(SpriteBatch sb, Rectangle rect, string text, bool isSelected)
         {
             // Border highlight if selected
@@ -121,6 +194,13 @@ using Microsoft.Xna.Framework.Input;
             sb.DrawString(_font, displayText, new Vector2(rect.X + 8, rect.Y + 8), Color.White);
         }
 
+        /***********************************************************
+         * Draws a radio button with the specified properties.
+         * @param sb The SpriteBatch to draw with.
+         * @param rect The rectangle representing the radio button's bounds.
+         * @param label The label for the radio button.
+         * @param isChecked Whether the radio button is checked.
+         ***********************************************************************/
         private void DrawRadioButton(SpriteBatch sb, Rectangle rect, string label, bool isChecked)
         {
             // Outer box
@@ -133,4 +213,4 @@ using Microsoft.Xna.Framework.Input;
             sb.DrawString(_font, label, new Vector2(rect.Right + 10, rect.Y), Color.White);
         }
     }
-
+}

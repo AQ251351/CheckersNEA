@@ -105,11 +105,20 @@ namespace CheckersNEA
         protected override void Update(GameTime gameTime)
         {
          
+            bool playerDetailsComplete = _setupScreen.IsSetupComplete;
 
             // If the setup screen is not complete, update it. Otherwise, handle game input which is the main game logic.
-            if (!_setupScreen.IsSetupComplete)
+            if (! playerDetailsComplete)
             {
                 _setupScreen.Update();
+                playerDetailsComplete = _setupScreen.IsSetupComplete;
+
+                if (playerDetailsComplete)
+                {
+                    // Setup is complete, initialize the game board with player details
+                    checkersGame.InitializeBoard(_setupScreen.Player1, _setupScreen.Player2);
+                    handleinput.StorePlayersDetails(_setupScreen.Player1, _setupScreen.Player2);
+                }
             }
             else
             {

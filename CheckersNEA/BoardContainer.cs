@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using static CheckersNEA.Square;
 
 namespace CheckersNEA
@@ -119,6 +120,16 @@ namespace CheckersNEA
                 }
             }           
         }
-        
+
+        /************************************************************
+         * Method: InitializeBoard
+         * 
+         * This method initializes the board with the given players. It can be used to reset the game state.
+         * @Note: This method is currently a placeholder and does not contain implementation logic.
+         ***********************************************************/
+        internal void InitializeBoard (Player player1, Player player2)
+        {
+            //TODO: Implement logic to initialize the board with the given players if needed.
+        }
     }
 }
