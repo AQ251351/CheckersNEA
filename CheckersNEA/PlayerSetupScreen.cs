@@ -2,6 +2,8 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using System;
+using System.Threading.Tasks;
 
 namespace CheckersNEA
 {
@@ -11,8 +13,8 @@ namespace CheckersNEA
      */
     internal class PlayerSetupScreen
     {
-        public Player Player1 = new ("Player 1", false);
-        public Player Player2 = new ("Player 2", true);
+        public Player Player1 = new("Player 1", false);
+        public Player Player2 = new("Player 2", true);
         public bool IsSetupComplete { get; private set; } = false;
 
         private Texture2D _pixel;
@@ -64,7 +66,7 @@ namespace CheckersNEA
             Player target = _activeTextBox == 1 ? Player1 : Player2;
 
             // if the backspace key is pressed and the name is not empty, remove the last character
-            if (e.Key == Keys.Back && 
+            if (e.Key == Keys.Back &&
                 target.getName().Length > 0)
             {
                 target.setName(target.getName().Substring(0, target.getName().Length - 1));
@@ -88,7 +90,7 @@ namespace CheckersNEA
             MouseState mouse = Mouse.GetState();
 
             // Detect a mouse click (left button released after being pressed)
-            bool mouseClicked = (mouse.LeftButton == ButtonState.Released && 
+            bool mouseClicked = (mouse.LeftButton == ButtonState.Released &&
                             _prevMouseState.LeftButton == ButtonState.Pressed);
 
             if (mouseClicked)
@@ -112,44 +114,71 @@ namespace CheckersNEA
                 // Check Player 1 Radio Buttons
                 if (_p1HumanRadio.Contains(mousePos))
                 {
-                    Player1.setIsHuman(false);
+                    Player1.setIsHuman(true);                    
                 }
 
                 if (_p1AIRadio.Contains(mousePos))
                 {
-                    Player1.setIsHuman(true);
+                    Player1.setIsHuman(false);
                 }
 
                 // Check Player 2 Radio Buttons
                 if (_p2HumanRadio.Contains(mousePos))
                 {
-                    Player2.setIsHuman(false);
+                    Player2.setIsHuman(true);
                 }
 
                 if (_p2AIRadio.Contains(mousePos))
                 {
-                    Player2.setIsHuman(true);
+                    Player2.setIsHuman(false);
                 }
 
                 // Check Start Button
                 if (_startButton.Contains(mousePos))
                 {
-                    // Fallback names if left blank
-                    if (string.IsNullOrWhiteSpace(Player1.getName()))
+                    if (validateEntries())
                     {
-                        Player1.setName("Player 1");
+                        // Mark setup as complete, allowing the game to proceed
+                        IsSetupComplete = true;
                     }
-                    if (string.IsNullOrWhiteSpace(Player2.getName()))
-                    {
-                        Player2.setName("Player 2");
-                    }
-
-                    // Mark setup as complete, allowing the game to proceed
-                    IsSetupComplete = true;
                 }
             }
 
             _prevMouseState = mouse;
+        }
+
+        /*************************************************
+         * Validates the player entries to ensure they meet the required conditions.
+         * @return True if the entries are valid; otherwise, false.
+         *************************************************/
+        private bool validateEntries()
+        {
+            if (Player1.getName() == Player2.getName())
+            {
+                // display a message or handle the case where both players have the same name
+                // do not allow it.
+                ShowInvalidInputPopup("Both players cannot have the same name. Please choose different names.");
+                return false;
+
+            }
+            if (!Player1.getIsHuman() && !Player2.getIsHuman())
+            {
+                // display a message saying that both players cannot be AI and
+                // do not allow it.
+                ShowInvalidInputPopup("Both players cannot be AI. Please select at least one human player.");
+                return false;
+            }
+            // Fallback names if left blank
+            if (string.IsNullOrWhiteSpace(Player1.getName()))
+            {
+                Player1.setName("Player 1");
+            }
+            if (string.IsNullOrWhiteSpace(Player2.getName()))
+            {
+                Player2.setName("Player 2");
+            }
+            return true;
+
         }
 
         /*******************************************************************
@@ -162,14 +191,14 @@ namespace CheckersNEA
             // --- PLAYER 1 UI ---
             spriteBatch.DrawString(_font, "Player 1 Name:", new Vector2(150, 70), Color.White);
             DrawTextBox(spriteBatch, _p1NameBox, Player1.getName(), _activeTextBox == 1);
-            DrawRadioButton(spriteBatch, _p1HumanRadio, "Human", !Player1.getIsHuman());
-            DrawRadioButton(spriteBatch, _p1AIRadio, "AI", Player1.getIsHuman());
+            DrawRadioButton(spriteBatch, _p1HumanRadio, "Human", Player1.getIsHuman());
+            DrawRadioButton(spriteBatch, _p1AIRadio, "AI", !Player1.getIsHuman());
 
             // --- PLAYER 2 UI ---
             spriteBatch.DrawString(_font, "Player 2 Name:", new Vector2(150, 230), Color.White);
             DrawTextBox(spriteBatch, _p2NameBox, Player2.getName(), _activeTextBox == 2);
-            DrawRadioButton(spriteBatch, _p2HumanRadio, "Human", !Player2.getIsHuman());
-            DrawRadioButton(spriteBatch, _p2AIRadio, "AI", Player2.getIsHuman());
+            DrawRadioButton(spriteBatch, _p2HumanRadio, "Human", Player2.getIsHuman());
+            DrawRadioButton(spriteBatch, _p2AIRadio, "AI", !Player2.getIsHuman());
 
             // --- START BUTTON ---
             spriteBatch.Draw(_pixel, _startButton, Color.DarkGreen);
@@ -211,6 +240,22 @@ namespace CheckersNEA
             sb.Draw(_pixel, inner, isChecked ? Color.LimeGreen : Color.Black);
 
             sb.DrawString(_font, label, new Vector2(rect.Right + 10, rect.Y), Color.White);
+        }
+
+        /***************************************************************
+         * Displays a popup message indicating invalid input.
+         * @param message The message to display in the popup.
+         ***********************************************************************/
+        private async Task ShowInvalidInputPopup(String message)
+        {
+            // MessageBox.Show is asynchronous and returns the index of the clicked button
+            var buttons = new[] { "OK" };
+
+            int? result = await MessageBox.Show(
+                "Invalid Details",
+                message,
+                buttons
+            );
         }
     }
 }
