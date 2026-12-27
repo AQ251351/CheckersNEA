@@ -12,7 +12,7 @@ namespace CheckersNEA
      ***********************************************************/
     public class BoardContainer
     {
-        public const int SQUARE_SIZE = 60;
+        public const int SQUARE_SIZE = 100;
         public const int BOARD_DIMENSION = 8;
 
         public const int PLAYER_STARTING_PIECES = 12;

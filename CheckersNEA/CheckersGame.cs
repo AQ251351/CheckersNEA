@@ -63,7 +63,9 @@ namespace CheckersNEA
          ********************************************************/
         protected override void Initialize()
         {
-        
+            _graphics.PreferredBackBufferHeight = 800;
+            _graphics.PreferredBackBufferWidth = 1200;
+            _graphics.ApplyChanges();
             checkersGame =  new BoardContainer();
             handleinput = new InputHandler();
 
@@ -135,7 +137,7 @@ namespace CheckersNEA
                 // Main game logic goes here. Handle input and update the game state.                
                 MouseState mouse = Mouse.GetState();
 
-                Rectangle windowBounds = new Rectangle(0, 0, 480, GraphicsDevice.Viewport.Height);
+                Rectangle windowBounds = new Rectangle(0, 0, GraphicsDevice.Viewport.Width, GraphicsDevice.Viewport.Height);
                 if (windowBounds.Contains(mouse.X, mouse.Y))
                 {
                     if (mouse.LeftButton == ButtonState.Pressed)
