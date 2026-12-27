@@ -28,6 +28,7 @@ namespace CheckersNEA
         private Player[] Players = new Player[2]   ;
         List<TakingSqaureHolder> TotalTakingMovesList = null;
 
+        public string Winner { get; private set; }
         public enum UserEventAction
         {
             INVALID_SELECTION, SELECTED_PIECE, MOVED_PIECE,
@@ -242,7 +243,7 @@ namespace CheckersNEA
                 if (totalTakingMovesList != null && totalTakingMovesList.Count > 0)
                 {
                     removePiecesFromBoard(newSquare, totalTakingMovesList);
-
+                    
                     List <Square> RepeatedTakingMoves = CheckerLogicManager.Instance.CheckSelectedPieceCanTakeAPiece(BoardContainer.Board, newSquare);
                     if ( RepeatedTakingMoves.Count > 0)
                     {
@@ -270,8 +271,10 @@ namespace CheckersNEA
 
                 if (TotalTakingMovesList == null || TotalTakingMovesList.Count == 0)
                 {
+                    CheckIfGameOver();
                     if (PlayerOneTurn)
                     {
+                        
                         PlayerOneTurn = false;
                     }
                     else
@@ -287,6 +290,41 @@ namespace CheckersNEA
             return captures;
         }
 
+        private bool CheckIfGameOver()
+        {
+            
+            if (PlayerOneTurn)
+            {
+                foreach (Square s in BoardContainer.Board)
+                {
+                    if (s.Man == null || s.ColourOfSquare == SquareColour.Red || s.Man.IsDarkPiece)
+                    {
+                        continue;
+                    }
+                    else if(CheckerLogicManager.Instance.CheckSelectedPieceCanMove(BoardContainer.Board, s))
+                    {
+                        return false;
+                    }
+                }
+                Winner = Players[0].getName();
+            }
+            if (!PlayerOneTurn)
+            {
+                foreach (Square s in BoardContainer.Board)
+                {
+                    if (s.Man == null || s.ColourOfSquare == SquareColour.Red || !s.Man.IsDarkPiece)
+                    {
+                        continue;
+                    }
+                    else if (CheckerLogicManager.Instance.CheckSelectedPieceCanMove(BoardContainer.Board, s))
+                    {
+                        return false;
+                    }
+                }
+               Winner = Players[1].getName();
+            }
+            return true;
+        }
         /************************************************************
          * Method: removePiecesFromBoard
          * 

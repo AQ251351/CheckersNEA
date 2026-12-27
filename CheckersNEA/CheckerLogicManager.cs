@@ -214,7 +214,13 @@ namespace CheckersNEA
                 }
                 return false; // The target square is not a valid taking move.
             }
+            int NewColumnNum = targetSquare.column;
+            int SelectedColumnNum = SelectedSquare.column;
 
+            if (Math.Abs(NewColumnNum - SelectedColumnNum) != 1)
+            {
+                return false;
+            }
             if (SelectedSquare.Man.IsKing)
             {
                 if (SelectedSquare.Man.IsDarkPiece)
