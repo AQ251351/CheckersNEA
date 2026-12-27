@@ -27,7 +27,7 @@ namespace CheckersNEA
         private bool PlayerOneTurn;    
         private Player[] Players = new Player[2]   ;
         List<TakingSqaureHolder> TotalTakingMovesList = null;
-
+        private AI_DecisionMaker aiDecisionMaker;
         public string Winner { get; private set; }
         public enum UserEventAction
         {
@@ -45,7 +45,8 @@ namespace CheckersNEA
         {
             // CheckersGame is initialized and ready to play. Player one starts the game. He will be the dark pieces.
             // Player two will be the light pieces.
-            PlayerOneTurn = true;            
+            PlayerOneTurn = true;
+            aiDecisionMaker = new AI_DecisionMaker();
         }
 
             /************************************************************
@@ -85,7 +86,7 @@ namespace CheckersNEA
                         bool isTakingMoveSquare = false;
                         if (TotalTakingMovesList != null && TotalTakingMovesList.Count > 0)
                         {
-                            
+
                             foreach (TakingSqaureHolder holder in TotalTakingMovesList)
                             {
                                 if (holder.targetSquare == currentSquare)
@@ -107,28 +108,34 @@ namespace CheckersNEA
                 }
                 //if a piece is already selected, we want to move it to the new square
                 //TODO: we will need to add some logic here to check if the move is valid before moving the piece
-                    
+
                 else if (CheckerLogicManager.Instance.CheckIfMoveValid(BoardContainer.Board, SquareSelected, currentSquare, TotalTakingMovesList))
                 {
-                    bool additionalcaptures  = PieceMove(mouse, currentSquare, TotalTakingMovesList);
-                    if (!additionalcaptures &&TakingMovePossible())
-                    {                        
+                    bool additionalcaptures = PieceMove(currentSquare, TotalTakingMovesList);
+                    if (!additionalcaptures && TakingMovePossible())
+                    {
                         if (TotalTakingMovesList.Count > 0)
                         {
                             // If the piece can make a taking move, we need to highlight the possible squares that it can move to.
                             foreach (TakingSqaureHolder holder in TotalTakingMovesList)
                             {
                                 // use a lambda expression to set the colour of all the squares in the list to green
-                                holder.getTakingSquares().ForEach(s => s.ColourOfSquare = SquareColour.Green);                              
+                                holder.getTakingSquares().ForEach(s => s.ColourOfSquare = SquareColour.Green);
                             }
 
 
                         }
                     }
-                    return UserEventAction.MOVED_PIECE;
+                    if (isAiTurn())
+                    {
+                        (SquareSelected, currentSquare) = aiDecisionMaker.MakeDecision(PlayerOneTurn);
+                        PieceMove(currentSquare, null);
 
-                }                                                      
+                    }
+                    return UserEventAction.MOVED_PIECE;
+                }
             }
+            
             return UserEventAction.NOTHING_TO_DO;
 
         }
@@ -221,7 +228,7 @@ namespace CheckersNEA
          * This method is responsible for moving a selected piece to a new square.
          * 
          ***********************************************************/
-        bool PieceMove(MouseState mouse, Square newSquare, List<TakingSqaureHolder> totalTakingMovesList)
+        bool PieceMove( Square newSquare, List<TakingSqaureHolder> totalTakingMovesList)
         {
             bool captures = false;
             if (newSquare.Man == null && newSquare.ColourOfSquare != SquareColour.Red)
@@ -379,6 +386,27 @@ namespace CheckersNEA
             // Store the player details in the Players array for later use.
             Players[0] = player1;
             Players[1] = player2;
+        }
+
+
+        /************************************************************
+         * Method: isAiTurn
+         * 
+         * This method checks if it is the AI's turn to play.
+         * It checks the current player's turn and whether the player is human or AI.
+         * Returns true if it is the AI's turn, false otherwise.
+         ***********************************************************/
+        private bool isAiTurn ()
+        {
+            if (PlayerOneTurn && Players[0].getIsHuman() == false)
+            {
+                return true;
+            }
+            else if (!PlayerOneTurn && Players[1].getIsHuman() == false)        
+            {
+                return true;
+            }
+            return false;
         }
     }
 }

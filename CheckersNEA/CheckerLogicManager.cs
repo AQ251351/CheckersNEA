@@ -165,7 +165,7 @@ namespace CheckersNEA
          * It returns true if the move is valid, and false otherwise.
          ***********************************************************/
 
-        private bool CheckDiagonalMoves(Square[,] board, Square selectedSquare, int possibleRow, int possibleColumn)
+        public bool CheckDiagonalMoves(Square[,] board, Square selectedSquare, int possibleRow, int possibleColumn)
         {
             possibleRow = selectedSquare.row + possibleRow;
             possibleColumn = selectedSquare.column + possibleColumn;
