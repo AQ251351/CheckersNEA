@@ -19,16 +19,17 @@ namespace CheckersNEA
      * This class is responsible for handling mouse events in the checkers game.
      * It processes mouse events and updates the game state accordingly.
      ***********************************************************/
-    internal class InputHandler
+    internal class InputHandler : IPieceMover
     {
        //enum to hold possible direction values. direction will be relative to the players view not relative to checkers piece.
         
         private Square SquareSelected = null;
         private bool PlayerOneTurn;    
         private Player[] Players = new Player[2]   ;
-        List<TakingSqaureHolder> TotalTakingMovesList = null;
-        private AI_DecisionMaker aiDecisionMaker;
+        public List<TakingSquareHolder> TotalTakingMovesList { get; private set; }
+        private AIDecisionMaker aiDecisionMaker;
         public string Winner { get; private set; }
+        private bool WasLastTurnAI = false;
         public enum UserEventAction
         {
             INVALID_SELECTION, SELECTED_PIECE, MOVED_PIECE,
@@ -46,7 +47,7 @@ namespace CheckersNEA
             // CheckersGame is initialized and ready to play. Player one starts the game. He will be the dark pieces.
             // Player two will be the light pieces.
             PlayerOneTurn = true;
-            aiDecisionMaker = new AI_DecisionMaker();
+            aiDecisionMaker = new AIDecisionMaker();
         }
 
             /************************************************************
@@ -59,23 +60,31 @@ namespace CheckersNEA
         
         public UserEventAction HandleMouseEvent(MouseState mouse)
         {
-        
+
             // divide by scale factor of the square to get the cooresponding array position
             int columnPosition = mouse.X / BoardContainer.SQUARE_SIZE;
             int rowPosition= mouse.Y / BoardContainer.SQUARE_SIZE;
             //Find position in the array of the square that was clicked on and store it in a variable.
 
-            Square currentSquare = BoardContainer.Board[rowPosition, columnPosition ];
+            if (isAiTurn() && !WasLastTurnAI && mouse.LeftButton != ButtonState.Pressed)
+            {
+                Square Aitargetsquare = null;
+                (SquareSelected, Aitargetsquare) = aiDecisionMaker.MakeDecision(PlayerOneTurn, this);
+                WasLastTurnAI = true;
+                PieceMove(Aitargetsquare, null);
+                return UserEventAction.MOVED_PIECE;
 
+            }
+            Square currentSquare = BoardContainer.Board[rowPosition, columnPosition];
             //runs when the left mouse button is pressed and the square clicked on is not a red square.
             //Red squares are not playable squares and should be ignored.
-            if (mouse.LeftButton == ButtonState.Pressed &&
-                Square.SquareColour.Red != currentSquare.ColourOfSquare)              
+            if (mouse.LeftButton == ButtonState.Pressed  && currentSquare.ColourOfSquare != Square.SquareColour.Red && !isAiTurn())
             {
-
+                
                 // if no piece is currently highlighted 
-                if (SquareSelected == null)
+                if (SquareSelected == null )
                 {
+
                     // We also ensure the current square has a piece in it and that the piece is
                     // the correct colour for the current player.
                     if (currentSquare.Man != null &&
@@ -86,8 +95,8 @@ namespace CheckersNEA
                         bool isTakingMoveSquare = false;
                         if (TotalTakingMovesList != null && TotalTakingMovesList.Count > 0)
                         {
-
-                            foreach (TakingSqaureHolder holder in TotalTakingMovesList)
+                            
+                            foreach (TakingSquareHolder holder in TotalTakingMovesList)
                             {
                                 if (holder.targetSquare == currentSquare)
                                 {
@@ -102,6 +111,7 @@ namespace CheckersNEA
                             }
                         }
                         SquareSelected = CheckAndSelectChosenSquare(currentSquare, isTakingMoveSquare);
+
                         return UserEventAction.SELECTED_PIECE;
                     }
 
@@ -111,13 +121,21 @@ namespace CheckersNEA
 
                 else if (CheckerLogicManager.Instance.CheckIfMoveValid(BoardContainer.Board, SquareSelected, currentSquare, TotalTakingMovesList))
                 {
+
                     bool additionalcaptures = PieceMove(currentSquare, TotalTakingMovesList);
+                    
+                    WasLastTurnAI = false;
+                    if (isAiTurn())
+                    {
+                        return UserEventAction.MOVED_PIECE; 
+                    }
                     if (!additionalcaptures && TakingMovePossible())
                     {
                         if (TotalTakingMovesList.Count > 0)
                         {
+                            WasLastTurnAI = true;
                             // If the piece can make a taking move, we need to highlight the possible squares that it can move to.
-                            foreach (TakingSqaureHolder holder in TotalTakingMovesList)
+                            foreach (TakingSquareHolder holder in TotalTakingMovesList)
                             {
                                 // use a lambda expression to set the colour of all the squares in the list to green
                                 holder.getTakingSquares().ForEach(s => s.ColourOfSquare = SquareColour.Green);
@@ -126,12 +144,7 @@ namespace CheckersNEA
 
                         }
                     }
-                    if (isAiTurn())
-                    {
-                        (SquareSelected, currentSquare) = aiDecisionMaker.MakeDecision(PlayerOneTurn);
-                        PieceMove(currentSquare, null);
-
-                    }
+                    
                     return UserEventAction.MOVED_PIECE;
                 }
             }
@@ -149,7 +162,7 @@ namespace CheckersNEA
          * It returns true if a taking move is possible, and false otherwise.
          ***********************************************************/
 
-        bool TakingMovePossible()
+        public bool TakingMovePossible()
         {
             // start by clearing the board of any previous taking moves that were highlighted.
             foreach (Square s in BoardContainer.Board)
@@ -160,7 +173,7 @@ namespace CheckersNEA
                 }
             }
 
-            TotalTakingMovesList = new List<TakingSqaureHolder>();
+            TotalTakingMovesList = new List<TakingSquareHolder>();
             foreach (Square s in BoardContainer.Board)
             {
                 if (s.Man != null)
@@ -173,7 +186,7 @@ namespace CheckersNEA
                         List<Square> TakingMoves = CheckerLogicManager.Instance.CheckSelectedPieceCanTakeAPiece(BoardContainer.Board, s);
                         if (TakingMoves.Count > 0)
                         {
-                            TakingSqaureHolder newHolder = new TakingSqaureHolder(s);
+                            TakingSquareHolder newHolder = new TakingSquareHolder(s);
                             newHolder.AddTakingSquares(TakingMoves);
                             TotalTakingMovesList.Add(newHolder);
                         }
@@ -228,7 +241,7 @@ namespace CheckersNEA
          * This method is responsible for moving a selected piece to a new square.
          * 
          ***********************************************************/
-        bool PieceMove( Square newSquare, List<TakingSqaureHolder> totalTakingMovesList)
+        bool PieceMove( Square newSquare, List<TakingSquareHolder> totalTakingMovesList)
         {
             bool captures = false;
             if (newSquare.Man == null && newSquare.ColourOfSquare != SquareColour.Red)
@@ -255,11 +268,11 @@ namespace CheckersNEA
                     if ( RepeatedTakingMoves.Count > 0)
                     {
                         captures = true;
-                        TakingSqaureHolder newHolder = new TakingSqaureHolder(newSquare);
+                        TakingSquareHolder newHolder = new TakingSquareHolder(newSquare);
                         newHolder.AddTakingSquares(RepeatedTakingMoves);
-                        TotalTakingMovesList = new List<TakingSqaureHolder>();
+                        TotalTakingMovesList = new List<TakingSquareHolder>();
                         TotalTakingMovesList.Add(newHolder);
-                        foreach (TakingSqaureHolder holder in TotalTakingMovesList)
+                        foreach (TakingSquareHolder holder in TotalTakingMovesList)
                         {
                             // use a lambda expression to set the colour of all the squares in the list to green
                             holder.getTakingSquares().ForEach(s => s.ColourOfSquare = SquareColour.Green);
@@ -292,7 +305,7 @@ namespace CheckersNEA
                 
                 //allows a new square to be selected after the piece has been moved.
                 SquareSelected = null;
-                
+               
             }
             return captures;
         }
@@ -308,7 +321,8 @@ namespace CheckersNEA
                     {
                         continue;
                     }
-                    else if(CheckerLogicManager.Instance.CheckSelectedPieceCanMove(BoardContainer.Board, s))
+                    else if (CheckerLogicManager.Instance.CheckSelectedPieceCanMove(BoardContainer.Board, s) ||
+                        (CheckerLogicManager.Instance.CheckSelectedPieceCanTakeAPiece(BoardContainer.Board, s).Count > 0))
                     {
                         return false;
                     }
@@ -323,7 +337,8 @@ namespace CheckersNEA
                     {
                         continue;
                     }
-                    else if (CheckerLogicManager.Instance.CheckSelectedPieceCanMove(BoardContainer.Board, s))
+                    else if (CheckerLogicManager.Instance.CheckSelectedPieceCanMove(BoardContainer.Board, s)||
+                        (CheckerLogicManager.Instance.CheckSelectedPieceCanTakeAPiece(BoardContainer.Board, s).Count > 0))
                     {
                         return false;
                     }
@@ -338,9 +353,9 @@ namespace CheckersNEA
          * This method is responsible for removing pieces from the board that have been taken.
          * It checks if the move was a taking move and removes the taken piece from the board.
          ***********************************************************/
-        private void removePiecesFromBoard(Square newSquare, List<TakingSqaureHolder> totalTakingMovesList)
+        private void removePiecesFromBoard(Square newSquare, List<TakingSquareHolder> totalTakingMovesList)
         {
-            foreach (TakingSqaureHolder holder in totalTakingMovesList)
+            foreach (TakingSquareHolder holder in totalTakingMovesList)
             {
                 if (holder.targetSquare == SquareSelected)
                 {

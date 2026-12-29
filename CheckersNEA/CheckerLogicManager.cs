@@ -191,7 +191,7 @@ namespace CheckersNEA
         * It returns true if the move is valid, and false otherwise.
         * TODO. Still in development. Need to add logic to check if the move is a valid diagonal move, and if the piece is a king or not.
         */
-        internal bool CheckIfMoveValid(Square[,] board, Square SelectedSquare, Square targetSquare, List<TakingSqaureHolder> totalTakingMovesList)
+        internal bool CheckIfMoveValid(Square[,] board, Square SelectedSquare, Square targetSquare, List<TakingSquareHolder> totalTakingMovesList)
         {
             
             
@@ -205,7 +205,7 @@ namespace CheckersNEA
                 totalTakingMovesList.Count > 0)
             {
                 // If there are taking moves available, the player must take one of them.
-                foreach (TakingSqaureHolder holder in totalTakingMovesList)
+                foreach (TakingSquareHolder holder in totalTakingMovesList)
                 {
                     if (holder.targetSquare == SelectedSquare && holder.getTakingSquares().Contains(targetSquare))
                     {

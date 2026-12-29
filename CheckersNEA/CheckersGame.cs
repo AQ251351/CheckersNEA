@@ -140,7 +140,7 @@ namespace CheckersNEA
                 Rectangle windowBounds = new Rectangle(0, 0, GraphicsDevice.Viewport.Width, GraphicsDevice.Viewport.Height);
                 if (windowBounds.Contains(mouse.X, mouse.Y))
                 {
-                    if (mouse.LeftButton == ButtonState.Pressed && mouse.X <800)
+                    if ( mouse.X <800)
                     {
 
                         InputHandler.UserEventAction action = handleinput.HandleMouseEvent(mouse);

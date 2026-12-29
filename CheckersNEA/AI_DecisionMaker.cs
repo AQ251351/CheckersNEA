@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.VisualBasic;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
@@ -9,13 +10,52 @@ using System.Threading.Tasks;
 namespace CheckersNEA
 {
     
-    internal class AI_DecisionMaker
+    internal class AIDecisionMaker
     {
         // Counts how many times the AI has been asked to choose a move.
         private int TurnCount { get; set; } = 0;
-
         
-        public (Square source, Square target) MakeDecision(bool PlayerOneTurn)
+
+        public (Square source, Square target) MakeDecision(bool PlayerOneTurn, IPieceMover ipieceMover)
+        {
+            
+            if (ipieceMover.TakingMovePossible())
+            {
+                var chosenTakingMove = TakingMoveEvaluator(ipieceMover.TotalTakingMovesList);
+                TurnCount++;
+                return (chosenTakingMove.source, chosenTakingMove.target);
+            }
+            
+                
+            
+            var chosenMove = StandardMoveEvaluation(PlayerOneTurn);
+            TurnCount++;
+            return (chosenMove.source, chosenMove.target);
+
+        }
+        private (Square source, Square target) TakingMoveEvaluator(List<TakingSquareHolder> takingMovesList)
+        {
+            Square ChosenSource = null;
+            Square Chosentarget = null;
+            int previousScore = -1000;
+            foreach (TakingSquareHolder takingMove in takingMovesList)
+            {
+                foreach (Square LandingSquare in takingMove.getTakingSquares())
+                {
+                    // Evaluate the taking move and assign a score to it.
+                    int scoreofmove = 0;
+                    scoreofmove += EvaluateCenteringOfMove(takingMove.targetSquare, LandingSquare, TurnCount);
+                    scoreofmove += Advancementofmove(takingMove.targetSquare, LandingSquare, TurnCount);
+                    if (scoreofmove > previousScore)
+                    {
+                        ChosenSource = takingMove.targetSquare;
+                        Chosentarget = LandingSquare;
+                    }
+                }
+            }
+            return (ChosenSource, Chosentarget);
+        }
+        private (Square source, Square target) StandardMoveEvaluation(bool PlayerOneTurn)
         {
             // Dark pieces move toward increasing row numbers; light pieces move the other way.
             int direction = PlayerOneTurn ? 1 : -1;
@@ -27,8 +67,8 @@ namespace CheckersNEA
             {
                 if (IsPieceMoveable(s, PlayerOneTurn))
                 {
-                    
-                    if(CheckerLogicManager.Instance.CheckDiagonalMoves(BoardContainer.Board, s, direction, 1))
+
+                    if (CheckerLogicManager.Instance.CheckDiagonalMoves(BoardContainer.Board, s, direction, 1))
                     {
                         Square possiblelandingsquare = BoardContainer.Board[s.row + direction, s.column + 1];
                         possibleMoves.Add((s, possiblelandingsquare));
@@ -41,7 +81,7 @@ namespace CheckersNEA
                 }
             }
             // Add positional score contributions from each candidate move.
-            int scoreofmove =0;
+            int scoreofmove = 0;
             var chosenMove = possibleMoves[0];
             int previousScore = 0;
             for (int i = 0; i < possibleMoves.Count; i++)
@@ -50,16 +90,13 @@ namespace CheckersNEA
 
                 scoreofmove += EvaluateCenteringOfMove(move.source, move.target, TurnCount);
                 scoreofmove += Advancementofmove(move.source, move.target, TurnCount);
-                if (scoreofmove> previousScore)
+                if (scoreofmove > previousScore)
                 {
                     chosenMove = possibleMoves[i];
                 }
                 previousScore = scoreofmove;
             }
-
-            TurnCount++;
-            return (chosenMove.source, chosenMove.target);
-
+            return chosenMove;
         }
         // Calculates a score adjustment based on how far into the game it is and the source row.
         private int Advancementofmove(Square source, Square target, int turnCount)
