@@ -70,8 +70,28 @@ namespace CheckersNEA
             {
                 Square Aitargetsquare = null;
                 (SquareSelected, Aitargetsquare) = aiDecisionMaker.MakeDecision(PlayerOneTurn, this);
+                
+                bool additionalcaptures = PieceMove(Aitargetsquare, TotalTakingMovesList);
+                if (additionalcaptures)
+                {
+                    return UserEventAction.MOVED_PIECE;
+                }
                 WasLastTurnAI = true;
-                PieceMove(Aitargetsquare, null);
+                if (!additionalcaptures && TakingMovePossible())
+                {
+                    if (TotalTakingMovesList.Count > 0)
+                    {
+
+                        // If the piece can make a taking move, we need to highlight the possible squares that it can move to.
+                        foreach (TakingSquareHolder holder in TotalTakingMovesList)
+                        {
+                            // use a lambda expression to set the colour of all the squares in the list to green
+                            holder.getTakingSquares().ForEach(s => s.ColourOfSquare = SquareColour.Green);
+                        }
+
+
+                    }
+                }
                 return UserEventAction.MOVED_PIECE;
 
             }
@@ -119,7 +139,7 @@ namespace CheckersNEA
                 //if a piece is already selected, we want to move it to the new square
                 //TODO: we will need to add some logic here to check if the move is valid before moving the piece
 
-                else if (CheckerLogicManager.Instance.CheckIfMoveValid(BoardContainer.Board, SquareSelected, currentSquare, TotalTakingMovesList))
+                else if (CheckerLogicManager.Instance.CheckIfMoveValid(BoardContainer.Board, SquareSelected, currentSquare, TotalTakingMovesList) && !isAiTurn())
                 {
 
                     bool additionalcaptures = PieceMove(currentSquare, TotalTakingMovesList);
@@ -133,7 +153,7 @@ namespace CheckersNEA
                     {
                         if (TotalTakingMovesList.Count > 0)
                         {
-                            WasLastTurnAI = true;
+                            
                             // If the piece can make a taking move, we need to highlight the possible squares that it can move to.
                             foreach (TakingSquareHolder holder in TotalTakingMovesList)
                             {
@@ -285,7 +305,7 @@ namespace CheckersNEA
                     }
                 }
 
-                // Now move piece from the old square
+                // Now remove piece from the old square
                 SquareSelected.Man = null;
 
 
