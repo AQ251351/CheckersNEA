@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using System;
 using System.ComponentModel.DataAnnotations;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using static CheckersNEA.Square;
 using static System.Net.Mime.MediaTypeNames;
@@ -38,8 +39,9 @@ namespace CheckersNEA
         private SpriteFont _font;
         private PlayerSetupScreen _setupScreen;
 
-
-
+        private  float _timer = 0f;
+        private  float _delayInSeconds = 0.5f; // Adjust this value for the desired delay
+        private bool _isWaiting = false; // Flag to indicate if we are waiting
 
 
         /*****************************************************
@@ -63,8 +65,8 @@ namespace CheckersNEA
          ********************************************************/
         protected override void Initialize()
         {
-            _graphics.PreferredBackBufferHeight = 800;
-            _graphics.PreferredBackBufferWidth = 1200;
+            _graphics.PreferredBackBufferHeight = 640;
+            _graphics.PreferredBackBufferWidth = 1000;
             _graphics.ApplyChanges();
             checkersGame =  new BoardContainer();
             handleinput = new InputHandler();
@@ -111,7 +113,20 @@ namespace CheckersNEA
          ********************************************************/
         protected override void Update(GameTime gameTime)
         {
-         
+            if (_isWaiting)
+            {
+                _timer += (float)gameTime.ElapsedGameTime.TotalSeconds;
+
+                if (_timer >= _delayInSeconds)
+                {
+                    _timer = 0f;
+                    _isWaiting = false; // Timer is done!
+                }
+
+                // Exit Update early so nothing below this runs while waiting
+                return;
+
+            }
             bool playerDetailsComplete = _setupScreen.IsSetupComplete;
 
             // If the setup screen is not complete, update it. Otherwise, handle game input which is the main game logic.
@@ -140,7 +155,7 @@ namespace CheckersNEA
                 Rectangle windowBounds = new Rectangle(0, 0, GraphicsDevice.Viewport.Width, GraphicsDevice.Viewport.Height);
                 if (windowBounds.Contains(mouse.X, mouse.Y))
                 {
-                    if ( mouse.X <800)
+                    if ( mouse.X <= 600)
                     {
 
                         InputHandler.UserEventAction action = handleinput.HandleMouseEvent(mouse);
@@ -150,6 +165,14 @@ namespace CheckersNEA
                             // Fire and forget, or await if inside an async method
                             Task.Run(() => ShowInvalidInputPopup("You must select a piece that can take an opponent's piece."));
                         }
+                        
+                        else if (action == InputHandler.UserEventAction.MOVED_PIECE )
+                        {
+
+                            _isWaiting = true;
+                            
+                        }
+                        
 
                     }
                 }
@@ -184,6 +207,7 @@ namespace CheckersNEA
          ********************************************************/
         protected override void Draw(GameTime gameTime)
         {
+            
             GraphicsDevice.Clear(Color.CornflowerBlue);
 
                         

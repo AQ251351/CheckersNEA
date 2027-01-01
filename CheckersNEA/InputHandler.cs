@@ -33,7 +33,7 @@ namespace CheckersNEA
         public enum UserEventAction
         {
             INVALID_SELECTION, SELECTED_PIECE, MOVED_PIECE,
-            NOTHING_TO_DO
+            NOTHING_TO_DO, AI_MOVED_PIECE,
         }
         //private bool squareChanged;
         /************************************************************
@@ -61,7 +61,7 @@ namespace CheckersNEA
         public UserEventAction HandleMouseEvent(MouseState mouse)
         {
 
-            // divide by scale factor of the square to get the cooresponding array position
+            // divide by scale factor of the square to get the cooresponding array position.
             int columnPosition = mouse.X / BoardContainer.SQUARE_SIZE;
             int rowPosition= mouse.Y / BoardContainer.SQUARE_SIZE;
             //Find position in the array of the square that was clicked on and store it in a variable.
@@ -92,7 +92,7 @@ namespace CheckersNEA
 
                     }
                 }
-                return UserEventAction.MOVED_PIECE;
+                return UserEventAction.AI_MOVED_PIECE;
 
             }
             Square currentSquare = BoardContainer.Board[rowPosition, columnPosition];
@@ -165,7 +165,6 @@ namespace CheckersNEA
                         }
                     }
                     
-                    return UserEventAction.MOVED_PIECE;
                 }
             }
             

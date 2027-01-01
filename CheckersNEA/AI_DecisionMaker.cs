@@ -154,7 +154,7 @@ namespace CheckersNEA
                         return true;
                     }
                 }
-                if(!(PlayerOneTurn && !s.Man.IsDarkPiece))
+                if(!PlayerOneTurn && !s.Man.IsDarkPiece)
                 {
                     if (CheckerLogicManager.Instance.CheckSelectedPieceCanMove(BoardContainer.Board, s))
                     {
