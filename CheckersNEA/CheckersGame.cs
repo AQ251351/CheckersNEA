@@ -155,7 +155,7 @@ namespace CheckersNEA
                 Rectangle windowBounds = new Rectangle(0, 0, GraphicsDevice.Viewport.Width, GraphicsDevice.Viewport.Height);
                 if (windowBounds.Contains(mouse.X, mouse.Y))
                 {
-                    if ( mouse.X <= 600)
+                    if ( mouse.X < 640)
                     {
 
                         InputHandler.UserEventAction action = handleinput.HandleMouseEvent(mouse);
@@ -221,6 +221,17 @@ namespace CheckersNEA
             {
                 // Main game drawing method. Draw the board and pieces here.
                 MainBoardDrawing();
+
+                _spriteBatch.DrawString(
+                    _font,
+                    $"{_setupScreen.Player1.getName()}: {BoardContainer.PlayerOnePieces} pieces",
+                    new Vector2(680, 100),
+                    Color.White);
+                _spriteBatch.DrawString(
+                    _font,
+                    $"{_setupScreen.Player2.getName()}: {BoardContainer.PlayerTwoPieces} pieces",
+                    new Vector2(680, 150),
+                    Color.White);
 
                 if (handleinput.Winner != null)
                 {

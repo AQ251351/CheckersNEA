@@ -60,7 +60,11 @@ namespace CheckersNEA
         
         public UserEventAction HandleMouseEvent(MouseState mouse)
         {
-
+            //doesnt allow for any moves after a winner has been declared. This is to prevent any further moves being made after the game has ended.
+            if (Winner != null)
+            {
+                return UserEventAction.NOTHING_TO_DO;
+            }
             // divide by scale factor of the square to get the cooresponding array position.
             int columnPosition = mouse.X / BoardContainer.SQUARE_SIZE;
             int rowPosition= mouse.Y / BoardContainer.SQUARE_SIZE;
@@ -69,7 +73,7 @@ namespace CheckersNEA
             if (isAiTurn() && !WasLastTurnAI && mouse.LeftButton != ButtonState.Pressed)
             {
                 Square Aitargetsquare = null;
-                (SquareSelected, Aitargetsquare) = aiDecisionMaker.MakeDecision(PlayerOneTurn, this);
+                (SquareSelected, Aitargetsquare) = aiDecisionMaker.MakeDecision(PlayerOneTurn, this, null,null);
                 
                 bool additionalcaptures = PieceMove(Aitargetsquare, TotalTakingMovesList);
                 if (additionalcaptures)
@@ -272,6 +276,7 @@ namespace CheckersNEA
                 if (CheckerLogicManager.Instance.CheckIfPieceShouldBeKinged(BoardContainer.Board, newSquare))
                 {
                     BoardContainer.Board[newSquare.row, newSquare.column].Man.IsKing = true;
+                   
                 }
                 //  We want to change the colour of the previous square back to black if it was yellow
                 if (SquareSelected.ColourOfSquare == SquareColour.Yellow)
@@ -384,14 +389,7 @@ namespace CheckersNEA
                         {
                             // Remove the taken piece from the board.
 
-                            if (BoardContainer.Board[takenSquare.row, takenSquare.column].Man.IsDarkPiece)
-                            {
-                                BoardContainer.PlayerOnePieces--;
-                            }
-                            else
-                            {
-                                BoardContainer.PlayerTwoPieces--;
-                            }
+                            
                             // Remove the piece between the two squares from the board.
                             RemovePiecesBetweenTheSquares(SquareSelected, newSquare);
 
@@ -411,7 +409,20 @@ namespace CheckersNEA
             int rowBetween = (originalSquare.row + newSquare.row) / 2;
             int columnBetween = (originalSquare.column + newSquare.column) / 2;
 
-            BoardContainer.Board[rowBetween, columnBetween].Man = null;
+            Square capturedSquare = BoardContainer.Board[rowBetween, columnBetween];
+            if (capturedSquare.Man != null)
+            {
+                if (capturedSquare.Man.IsDarkPiece)
+                {
+                    BoardContainer.PlayerOnePieces--;
+                }
+                else
+                {
+                    BoardContainer.PlayerTwoPieces--;
+                }
+
+                capturedSquare.Man = null;
+            }
 
         }
 

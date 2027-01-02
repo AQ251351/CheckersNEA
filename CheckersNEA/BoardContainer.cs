@@ -15,7 +15,7 @@ namespace CheckersNEA
         public const int SQUARE_SIZE = 80;
         public const int BOARD_DIMENSION = 8;
 
-        public const int PLAYER_STARTING_PIECES = 12;
+
         public const bool DARK_INDICATOR = true;
         public const bool LIGHT_INDICATOR = false;
 
@@ -52,9 +52,8 @@ namespace CheckersNEA
             // Creates an 8x8 array to represent the board. Each square is currently null.
             CreateBoard();
             AddPiecesToBoard();
-            PlayerOnePieces = PLAYER_STARTING_PIECES;
-            PlayerTwoPieces = PLAYER_STARTING_PIECES;
-
+            PlayerOnePieces = 12;
+            PlayerTwoPieces = 12;
         }
 
         /************************************************************
