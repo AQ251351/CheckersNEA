@@ -14,12 +14,10 @@ namespace CheckersNEA
     {
         // Counts how many times the AI has been asked to choose a move.
         private int TurnCount { get; set; } = 0;
-        private Square[,] BoardForMinimax { get; set; }
-        public int Maxdepth { get; set; } = 3;
-        public int currentdepth { get; set; } = 0;
+        
+
         public (Square source, Square target) MakeDecision(bool PlayerOneTurn, IPieceMover ipieceMover)
         {
-            
             // If a taking move is possible, evaluate the taking moves and choose the best one.
 
             if (ipieceMover.TakingMovePossible())
@@ -35,7 +33,6 @@ namespace CheckersNEA
             // The way points will be awarded will change dynamically based on how far into the game it is.
             // This allows the Ai to play more principled defensive moves in the early game and more aggressive moves in the end game.
             TurnCount++;
-
             return (chosenMove.source, chosenMove.target);
 
         }
@@ -58,12 +55,11 @@ namespace CheckersNEA
                     
                     if (scoreofmove > previousScore)
                     {
-                        // If the score of the cuurent taking move is higher than the previous best score it becomes the new best move.
+                        // If the score of the cuurent taking move is higher than the previous best score it.
                         previousScore = scoreofmove;
                         ChosenSource = takingMove.targetSquare;
                         Chosentarget = LandingSquare;
                         scoreofmove = 0;
-
                     }
                 }
             }
@@ -209,7 +205,9 @@ namespace CheckersNEA
                     {
                         return true;
                     }
-                    
+                }
+                if(!PlayerOneTurn && !s.Man.IsDarkPiece)
+                {
                     if (CheckerLogicManager.Instance.CheckSelectedPieceCanMove(BoardContainer.Board, s))
                     {
                         return true;

@@ -259,7 +259,7 @@ namespace CheckersNEA
             }
 
 
-            return false;
+            
                           
         }
 

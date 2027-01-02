@@ -25,14 +25,13 @@ namespace CheckersNEA
         private BoardContainer checkersGame;
 
         private InputHandler handleinput;
-        private Texture2D _lightSquare;
-        private Texture2D _darkSquare;
+        
         private Texture2D _lightPiece;
         private Texture2D _darkPiece;
         private Texture2D _lightPieceKing;
         private Texture2D _darkPieceKing;
 
-        private Texture2D _highlightSquare;
+        
 
         // Variables for Player Setup Screen
         private Texture2D _pixel;
