@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Runtime.CompilerServices;
-using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -18,18 +17,14 @@ namespace CheckersNEA
         private Square[,] BoardForMinimax { get; set; }
         public int Maxdepth { get; set; } = 3;
         public int currentdepth { get; set; } = 0;
-        public (Square source, Square target) MakeDecision(bool PlayerOneTurn, IPieceMover ipieceMover, Square sourceSquare, Square targetSquare)
+        public (Square source, Square target) MakeDecision(bool PlayerOneTurn, IPieceMover ipieceMover)
         {
-            if (currentdepth == 0)
-            {
-                BoardForMinimax = BoardContainer.Board;
-            }
-
+            
             // If a taking move is possible, evaluate the taking moves and choose the best one.
 
             if (ipieceMover.TakingMovePossible())
             {
-                var chosenTakingMove = TakingMoveEvaluator(ipieceMover.TotalTakingMovesList,PlayerOneTurn, ipieceMover);
+                var chosenTakingMove = TakingMoveEvaluator(ipieceMover.TotalTakingMovesList);
                 TurnCount++;
                 return (chosenTakingMove.source, chosenTakingMove.target);
             }
@@ -44,7 +39,7 @@ namespace CheckersNEA
             return (chosenMove.source, chosenMove.target);
 
         }
-        private (Square source, Square target) TakingMoveEvaluator(List<TakingSquareHolder> takingMovesList, bool PlayerOneTurn, IPieceMover ipieceMover)
+        private (Square source, Square target) TakingMoveEvaluator(List<TakingSquareHolder> takingMovesList)
         {
             Square ChosenSource = null;
             Square Chosentarget = null; 
@@ -60,16 +55,7 @@ namespace CheckersNEA
                     int scoreofmove = 0;
                     scoreofmove += EvaluateCenteringOfMove(takingMove.targetSquare, LandingSquare, TurnCount);
                     scoreofmove += Advancementofmove(takingMove.targetSquare, LandingSquare, TurnCount);
-                    currentdepth++;
-                    if(PlayerOneTurn)
-                    { 
-                        PlayerOneTurn = false;
-                    }
-                    else
-                    {
-                        PlayerOneTurn = true;
-                    }
-                    MakeDecision(PlayerOneTurn, ipieceMover, takingMove.targetSquare, LandingSquare);
+                    
                     if (scoreofmove > previousScore)
                     {
                         // If the score of the cuurent taking move is higher than the previous best score it becomes the new best move.

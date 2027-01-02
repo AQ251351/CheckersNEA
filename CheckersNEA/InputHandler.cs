@@ -73,7 +73,7 @@ namespace CheckersNEA
             if (isAiTurn() && !WasLastTurnAI && mouse.LeftButton != ButtonState.Pressed)
             {
                 Square Aitargetsquare = null;
-                (SquareSelected, Aitargetsquare) = aiDecisionMaker.MakeDecision(PlayerOneTurn, this, null,null);
+                (SquareSelected, Aitargetsquare) = aiDecisionMaker.MakeDecision(PlayerOneTurn, this);
                 
                 bool additionalcaptures = PieceMove(Aitargetsquare, TotalTakingMovesList);
                 if (additionalcaptures)
